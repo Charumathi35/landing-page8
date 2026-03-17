@@ -1,0 +1,327 @@
+:root {
+  --primary-bg: #03080f;
+  --secondary-bg: #071527;
+  --accent-cyan: #00e5ff;
+  --accent-glow: rgba(0, 229, 255, 0.6);
+  --node-depth: 10px;
+  --central-depth: 20px;
+  --text-main: #ffffff;
+  --text-muted: #7da1c4;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background-color: var(--primary-bg);
+  color: var(--text-main);
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.landing-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: radial-gradient(circle at center, #0a1b32 0%, var(--primary-bg) 95%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  perspective: 2500px;
+}
+
+/* Atmospheric Ambient Layer */
+.bg-particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at center, rgba(0, 229, 255, 0.03) 0%, transparent 70%);
+}
+
+/* Hero Area (Tilted Floor) */
+.hero-hub {
+  position: relative;
+  width: 1200px;
+  height: 1200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: rotateX(60deg) rotateZ(-20deg);
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+
+/* SVG Network Layer inside the 3D context */
+.network-svg {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  pointer-events: none;
+  z-index: 1;
+  transform: translateZ(2px);
+}
+
+.connection-line {
+  stroke: var(--accent-cyan);
+  stroke-width: 1.2;
+  stroke-dasharray: 4, 3;
+  opacity: 0; /* Hidden by default */
+  filter: drop-shadow(0 0 5px var(--accent-cyan));
+  transition: opacity 1s ease;
+}
+
+.hero-hub.ready .connection-line {
+  opacity: 0.35;
+}
+
+.connection-line.active {
+  stroke-width: 2.5;
+  opacity: 1 !important;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 12px var(--accent-cyan));
+}
+
+.central-node {
+  width: 320px;
+  height: 320px;
+  position: relative;
+  transform-style: preserve-3d;
+  z-index: 10;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateZ(30px) scale(0.9);
+  transition: opacity 1s ease, transform 1s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.central-node.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateZ(0) scale(1);
+}
+
+/* Base Slab Layer - No independent transitions */
+.central-node::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: #020810;
+  border-radius: 60px;
+  transform: translateZ(-10px);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.9);
+}
+
+/* Glowing Rim Layer - No independent transitions */
+.central-node::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: var(--accent-cyan);
+  border-radius: 58px;
+  transform: translateZ(5px);
+  box-shadow: 0 0 30px var(--accent-glow);
+  opacity: 0.8;
+}
+
+/* Glassy Top Face */
+.central-node .node-face {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(10, 37, 68, 0.9) 0%, rgba(3, 10, 22, 0.95) 100%);
+  border: 2px solid rgba(0, 229, 255, 0.4);
+  border-radius: 56px; 
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transform: translateZ(var(--central-depth));
+  backdrop-filter: blur(10px);
+  box-shadow: 
+    inset 0 0 40px rgba(0, 229, 255, 0.2),
+    0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+.central-node .logo-img {
+  max-width: 200px;
+  max-height: 90px;
+  margin-bottom: 5px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+}
+
+.central-node h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3.2rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 6px;
+  text-shadow: 0 0 20px #fff, 0 0 40px var(--accent-cyan);
+  display: none; /* User commented out in HTML, keeping consistent */
+}
+
+.central-node .logo-img {
+  max-width: 240px; /* Bigger logo as requested */
+  max-height: 110px;
+  margin-bottom: 5px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.4));
+  transition: transform 0.3s ease;
+}
+
+.central-node:hover .logo-img {
+  transform: scale(1.05);
+}
+
+/* Outer Node Multi-Layer Slab */
+.node-card {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  transform-style: preserve-3d;
+  transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.node-card.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Bottom Slab Base */
+.node-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: #020914;
+  border-radius: 24px;
+  transform: translateZ(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.8);
+}
+
+/* Glowing Rim */
+.node-card::before {
+  content: '';
+  position: absolute;
+  inset: 0px;
+  background: var(--accent-cyan);
+  border-radius: 22px;
+  transform: translateZ(2px);
+  box-shadow: 0 0 15px var(--accent-glow);
+  opacity: 0.7;
+}
+
+.node-card .node-face {
+  position: absolute;
+  inset: 1px;
+  background: linear-gradient(135deg, rgba(13, 35, 62, 0.9) 0%, rgba(5, 20, 40, 0.95) 100%);
+  border: 1.5px solid rgba(0, 229, 255, 0.3);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transform: translateZ(var(--node-depth));
+  backdrop-filter: blur(5px);
+  box-shadow: 
+    inset 0 0 15px rgba(0, 229, 255, 0.1),
+    0 5px 10px rgba(0, 0, 0, 0.4);
+}
+
+.node-card:hover {
+  transform: translateZ(10px) scale(1.1) !important;
+}
+
+.node-card svg {
+  width: 45px;
+  height: 45px;
+  stroke: #fff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+}
+
+.node-card .company-label {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) rotateX(-20deg); 
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-shadow: 0 3px 6px rgba(0,0,0,0.8);
+  transition: color 0.3s;
+}
+
+.node-card:hover .company-label {
+  color: #fff;
+  text-shadow: 0 0 15px var(--accent-cyan);
+}
+
+/* Robust Responsive 3D Network */
+@media (max-width: 1024px) {
+  .hero-hub {
+    transform: rotateX(55deg) rotateZ(-15deg) scale(0.7);
+  }
+}
+
+@media (max-width: 768px) {
+  body { 
+    overflow: hidden; /* Prevent accidental scrolling on mobile */
+  }
+  
+  .landing-container {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 0;
+  }
+
+  .hero-hub {
+    width: 1200px; /* Expansive virtual width for wider radius */
+    height: 1200px;
+    transform: rotateX(68deg) rotateZ(-15deg) scale(0.3); /* Optimized tilt and scale */
+    margin-top: 0;
+    transform-origin: center center;
+    flex-shrink: 0;
+  }
+
+  .network-svg {
+    display: block !important;
+  }
+
+  .central-node {
+    width: 240px;
+    height: 240px;
+  }
+
+  .node-card {
+    width: 110px; /* Bigger nodes for better icon visibility */
+    height: 110px;
+  }
+
+  .node-card svg {
+    width: 55px; /* Larger icons */
+    height: 55px;
+  }
+
+  .node-card .company-label {
+    font-size: 1.1rem;
+    transform: translateX(-50%) rotateX(-45deg) scale(2.8); /* Highly visible labels */
+    margin-top: 5px;
+  }
+}
